@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /*
  * The Event schema fills optional fields only from published facts:
- * organizer with a URL, performers, offers, a per-event image. node scripts/event-schema-test.mjs
+ * organizer by name (with a URL only where it is theirs), performers, offers, a per-event image. node scripts/event-schema-test.mjs
  *
  *   node scripts/follow-test.mjs
  *
@@ -36,7 +36,7 @@ export async function resolve(spec, ctx, next) {
 }`;
 register("data:text/javascript," + encodeURIComponent(hook));
 const L = (p) => import(pathToFileURL(join(root, p)).href);
-const { eventGraph, organizerUrlOf, offersOf } = await L("lib/seo.js");
+const { eventGraph, organizerUrlOf, organizerOf, offersOf } = await L("lib/seo.js");
 const { EVENTS, placed } = await L("lib/events.js");
 const { eventOgFacts, eventSharePath } = await L("lib/ogCard.js");
 const fs = await import("node:fs");
@@ -48,8 +48,12 @@ const ev = (g) => g["@graph"].find((n) => n["@type"] === "Event");
 
 console.log("organizer:");
 const graphs = P.map((e) => [e, ev(eventGraph(e, { image: "https://watchfor.tools/og/event/x" }))]).filter(([, n]) => n);
-ok(graphs.every(([, n]) => !n.organizer || /^https:\/\//.test(n.organizer.url)), "every organizer node has a URL", `${graphs.filter(([, n]) => n.organizer).length} of ${graphs.length}`);
-ok(graphs.some(([e, n]) => e.organizer && !n.organizer), "and an organizer with no known site gets no node at all, not a bare name");
+ok(graphs.every(([e, n]) => !!e.organizer === !!n.organizer), "every event with an organizer named has an organizer node, and none without", `${graphs.filter(([, n]) => n.organizer).length} of ${graphs.length}`);
+ok(graphs.every(([e, n]) => !n.organizer || (n.organizer["@type"] === "Organization" && n.organizer.name === e.organizer.trim())), "the node carries the catalogue's name, never a stand-in");
+ok(graphs.every(([, n]) => !n.organizer?.url || /^https:\/\//.test(n.organizer.url)), "a url, where there is one, is https");
+ok(graphs.some(([, n]) => n.organizer && !n.organizer.url), "and a name with no known site is emitted by name alone");
+ok(organizerOf({ name: "Some Expo", venue: "Some Hall", domain: "someexpo.com", organizer: "" }) === null && organizerOf({ name: "X", venue: "Y" }) === null, "no organizer recorded is no node: never the venue or the event's own name");
+ok(!EVENTS.some((e) => /not (named|known|stated)|unknown|^n\/a$|^tbd$/i.test(e.organizer || "")), "no placeholder sits in organizer, which is rendered as a name");
 ok(organizerUrlOf({ organizer: "Nexfal", domain: "nexfal.com" }) === "https://nexfal.com" && organizerUrlOf({ organizer: "Ask Phill", domain: "nxtcommercesummit.com" }) === "", "a domain counts as the organizer's only when the name and the domain agree");
 
 console.log("\nperformer:");

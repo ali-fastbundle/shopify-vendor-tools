@@ -1839,8 +1839,12 @@ across the homepage graph, each tool page, the sitemap and llms.txt.
   `VirtualLocation` at its page, never a Place named "Online". Hybrid is `Mixed`.
 - **Optional fields are filled only from published facts.** A Search Console suggestion is
   not a reason to emit a value we do not have. For an Event (2026-10-24, `eventGraph`):
-  `organizer` only with the organizer's own site (its owner row's url, or the event's `domain`
-  where the organizer's name and the domain agree), and no organizer node at all without one;
+  `organizer` is the organizer the catalogue names, as an Organization, with a `url` only where
+  it is the organizer's own site (its owner row's url, or the event's `domain` where the
+  organizer's name and the domain agree); a name with no site goes out by name alone (2026-12-01,
+  the editor's call: schema.org does not require url, and the name is more than nothing). No name
+  recorded, no node: never the venue or the event's own name, and `organizer` never holds a
+  placeholder such as "Not named on its site", because it is rendered as a name;
   `performer` only from `performers` written from the event's own page, never the organizer as
   a stand-in; `offers` only from `tickets` (price, currency, URL, the date read), for an edition
   still ahead and read within 120 days; `image` is the event's own card from `/og/event/<id>`
