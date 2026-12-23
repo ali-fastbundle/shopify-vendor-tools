@@ -2,7 +2,7 @@ import { withShareImage } from "@/lib/ogCard";
 import { notFound } from "next/navigation";
 import { read, KEYS } from "@/lib/store";
 import { mergedPodcasts } from "@/lib/listings";
-import { listedEntity } from "@/lib/entries";
+import { fileEntity } from "@/lib/entries";
 import { publicReviews } from "@/lib/reviews";
 import { podcastUrl, podcastDescription, podcastGraph, relatedPodcasts } from "@/lib/seo";
 import PodcastPage from "@/components/PodcastPage";
@@ -54,7 +54,7 @@ export default async function Page({ params }) {
   const { p, podcasts, reviews } = found;
   /* The domain a claim verifies against, from the one lookup the claim route
      uses, so the page never offers a claim the route would refuse. */
-  const entity = await listedEntity(p.id);
+  const entity = fileEntity(p.id);
   return (
     <>
       <JsonLd data={podcastGraph(p, reviews)} />

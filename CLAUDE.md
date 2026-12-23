@@ -3528,6 +3528,11 @@ React `cache()` on top so `generateMetadata` and the page body share one read.
   To check what Vercel will do, build once with `UPSTASH_REDIS_REST_URL=http://127.0.0.1:9
   UPSTASH_REDIS_REST_TOKEN=x`, so every store read is a real fetch: a "Dynamic server usage"
   line in the log names a read that is not cached.
+- **`generateStaticParams` returning `[]` hides this from the build.** Nothing renders until the
+  first request, so the table says ● and every page answers 500 in production. The podcast and
+  community pages did from 2026-11-22 to 2026-12-23, through `listedEntity`; a cached page uses
+  `fileEntity`. `scripts/cached-pages-test.mjs` holds the imports. After a deploy, request one
+  page of every kind.
 - **Cached readers run in `inCachedRead`** (`lib/store.js`), which drops `no-store` from the
   Redis fetch and makes a failed read throw. Without it, the no-store error was caught by
   `read()` inside the callback and the page was built and cached from an empty store; with
@@ -4156,6 +4161,7 @@ node scripts/slop-scan.mjs --summary # AI patterns in every public string; read 
 node scripts/updates-link-test.mjs   # a listing links its What's moving entries in one line and never contains them
 node scripts/category-graph-test.mjs # the overlap map: under the server list, bundled, reduced motion, keyboard, hidden on phones
 node scripts/blog-calendar-test.mjs  # posts publish through the GitHub path on a press, never by date; ideas take weeks; thin search data is refused
+node scripts/cached-pages-test.mjs   # a cached page never imports an uncached store read
 node scripts/privacy-test.mjs        # /privacy names every browser key; one cookie; no IP stored; stat lists fixed
 node scripts/shipping-test.mjs       # recommender feedback, blog comments, the announcement queue
 node scripts/recommend-test.mjs      # the flow's questions, drafts, drivers, cost, nothing-fits, no address kept

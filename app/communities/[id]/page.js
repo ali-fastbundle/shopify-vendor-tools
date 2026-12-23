@@ -2,7 +2,7 @@ import { withShareImage } from "@/lib/ogCard";
 import { notFound } from "next/navigation";
 import { read, KEYS } from "@/lib/store";
 import { mergedCommunities } from "@/lib/listings";
-import { listedEntity } from "@/lib/entries";
+import { fileEntity } from "@/lib/entries";
 import { publicReviews } from "@/lib/reviews";
 import { communityUrl, communityDescription, communityGraph, relatedCommunities } from "@/lib/seo";
 import CommunityPage from "@/components/CommunityPage";
@@ -54,7 +54,7 @@ export default async function Page({ params }) {
   const { c, communities, reviews } = found;
   /* The domain a claim verifies against, from the one lookup the claim route
      uses, so the page never offers a claim the route would refuse. */
-  const entity = await listedEntity(c.id);
+  const entity = fileEntity(c.id);
   return (
     <>
       <JsonLd data={communityGraph(c)} />
