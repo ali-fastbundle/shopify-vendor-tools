@@ -247,9 +247,13 @@ export function AccountBar({ session, refresh, placement = "down", trailing = nu
 
       {open && (
         <div style={{
-          position: "absolute", zIndex: 80, width: "min(320px, calc(100vw - 32px))",
-          ...(placement === "up" ? { left: 0, bottom: "calc(100% + 8px)" } : { right: 0, top: "calc(100% + 8px)" }),
-          background: C.panel, border: `1px solid ${C.line}`, borderRadius: R.card, padding: S.lg,
+          position: "absolute", zIndex: 80,
+          /* Up is inside the sidebar, which scrolls and so clips whatever is
+             wider than it: the box takes the sidebar's own width. */
+          ...(placement === "up"
+            ? { left: 0, right: 0, bottom: "calc(100% + 8px)", padding: S.md }
+            : { right: 0, top: "calc(100% + 8px)", width: "min(320px, calc(100vw - 32px))", padding: S.lg }),
+          background: C.panel, border: `1px solid ${C.line}`, borderRadius: R.card,
           boxShadow: C.shadowLg,
         }}>
           {state.status === "sent" ? (
