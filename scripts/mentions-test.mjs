@@ -116,6 +116,19 @@ ok(!M.isThirdParty({ affiliate: true }) && M.isThirdParty({}), "other people's w
   ok(!st.items.old1, "and own-account items stored before this are cleared");
 }
 
+{
+  const { write } = await L("lib/store.js");
+  const row = (id, author, status = "new", extra = {}) => [id, { id, author, status, url: `https://bsky.app/p/${id}`, listing: { name: "X" }, ...extra }];
+  await write(KEYS.mentions, { items: Object.fromEntries([row("n1", "ecomcoffeebreak.bsky.social"), row("n2", "GoranCulibrk.com"), row("n3", "goranculibrk.com", "published"), row("n4", "someone.bsky.social", "new", { alsoIn: [{ url: "u", author: "goranculibrk.com" }] })]) });
+  ok(M.mentionList(await M.getMentions(), { includeRemoved: true }).map((m) => m.id).sort().join() === "n3,n4", "a never-tracked account leaves every list at once, and a published row stays for its feed entry");
+  const src2 = { bluesky: async (term) => term === "retail-insider.com" ? ["ecomcoffeebreak.bsky.social", "goranculibrk.com", "reader.bsky.social"].map((author, i) => ({ url: `https://bsky.app/p/nt${i}`, at: "2026-11-12", author, text: "https://retail-insider.com/a" })) : [] };
+  await M.collectMentions({ targets, sources: src2, today: "2026-11-20", budgetMs: 60_000 });
+  const items = Object.values((await M.getMentions()).items);
+  ok(items.some((x) => x.author === "reader.bsky.social") && !items.some((x) => M.isNeverTracked(x.author) && x.status !== "published") && !items.find((x) => x.id === "n4").alsoIn.length, "and is never collected, with its stored items cleared by the next run");
+  ok(!M.isNeverTracked("notgoranculibrk.com") && !M.isNeverTracked(""), "matched on the whole handle only");
+  await write(KEYS.mentions, {});
+}
+
 ok(!("reddit" in M.SOURCES) && ["hackernews", "bluesky", "shopify-community", "shopify-dev-community", "github"].every((k) => k in M.SOURCES), "the sources in use, Reddit left out");
 {
   /* Fresh state: searches are stamped with the real clock, so the block above

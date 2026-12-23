@@ -546,7 +546,8 @@ panel before proposing it again. **A listing's own account is not collected at a
 2026-10-24): Retail Insider posting retail-insider.com from its own handle, or a repository
 under the vendor's own name, is the vendor talking about itself (`isOwnAccount`, on the handle
 and the repository owner). A founder posting from a personal handle cannot be told apart by the
-handle and is left to Remove. Items are marked `affiliate` (a referral link) and `repeat` (one
+handle and is left to Remove, or to `NEVER_TRACK` in `lib/mentions.js` when the editor says never
+to track an account: not collected, not listed, and stored items cleared. Items are marked `affiliate` (a referral link) and `repeat` (one
 account, one listing, three or more times), and only the rest count as other people
 (`isThirdParty`).
 
