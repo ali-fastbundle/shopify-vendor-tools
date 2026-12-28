@@ -65,6 +65,16 @@ await P.settlePublished(catalogue);
 ok((await store.read("svt:interest", {})).winninghunter.count === 3, "a suggestion published before through the queue already carried, so it is not carried twice");
 ok((await store.read("svt:suggestions", []))[0].publishedAt === "2026-10-01", "and keeps its original date");
 
+{
+  const S = await load("lib/suggestions.js");
+  const first = { name: "T", count: 1, email: "a@x.test", also: [] };
+  const twice = S.mergeDuplicate(first, { by: "A", email: "A@x.test", date: "2026-12-27" });
+  ok(twice.count === 2 && S.timesAsked(twice) === 1, "the same address submitting twice is one person asking");
+  const other = S.mergeDuplicate(twice, { by: "B", email: "b@x.test", date: "2026-12-28" });
+  ok(other.count === 3 && S.timesAsked(other) === 2, "and a different one after it makes two");
+  ok(S.timesAsked({ count: 3 }) === 3, "submissions with no address are each counted");
+}
+
 console.log("\nthe two paths and the panel:");
 const route = src("app/api/admin/route.js");
 ok(/status: "published", publishedId: saved\.id/.test(route), "Approve and publish sets the status");
