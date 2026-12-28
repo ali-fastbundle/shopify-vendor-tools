@@ -8,7 +8,7 @@ import { EVENTS } from "@/lib/events";
 import { SITE, postUrl, articleGraph } from "@/lib/seo";
 import { BlogPost } from "@/components/Blog";
 import JsonLd from "@/components/JsonLd";
-import { readComments, publicComments } from "@/lib/comments";
+import { pageComments } from "@/lib/pageData";
 
 /* Cached, not rendered per request (CLAUDE.md, Page caching and CPU). The
    data and the share image version come through tagged reads, so a write to
@@ -57,7 +57,7 @@ export default async function Page({ params }) {
   return (
     <>
       <JsonLd data={articleGraph(post, mentions, await shareImageUrl(SITE))} />
-      <BlogPost post={post} lastUpdated={LAST_UPDATED} comments={publicComments((await readComments())[post.slug])} />
+      <BlogPost post={post} lastUpdated={LAST_UPDATED} comments={(await pageComments())[post.slug] || []} />
     </>
   );
 }

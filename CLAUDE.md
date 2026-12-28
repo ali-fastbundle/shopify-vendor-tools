@@ -3532,8 +3532,10 @@ React `cache()` on top so `generateMetadata` and the page body share one read.
 - **`generateStaticParams` returning `[]` hides this from the build.** Nothing renders until the
   first request, so the table says ● and every page answers 500 in production. The podcast and
   community pages did from 2026-11-22 to 2026-12-23, through `listedEntity`; a cached page uses
-  `fileEntity`. `scripts/cached-pages-test.mjs` holds the imports. After a deploy, request one
-  page of every kind.
+  `fileEntity`. Every blog post did the same until 2026-12-28, through `readComments`, because the
+  test then listed forbidden functions and that one was not on it. `scripts/cached-pages-test.mjs`
+  now approves instead: a cached page awaits its own functions or a module on the list. **After a
+  deploy, run `node scripts/sitemap-check.mjs`**, which requests every URL in the sitemap.
 - **Cached readers run in `inCachedRead`** (`lib/store.js`), which drops `no-store` from the
   Redis fetch and makes a failed read throw. Without it, the no-store error was caught by
   `read()` inside the callback and the page was built and cached from an empty store; with
@@ -4162,7 +4164,8 @@ node scripts/slop-scan.mjs --summary # AI patterns in every public string; read 
 node scripts/updates-link-test.mjs   # a listing links its What's moving entries in one line and never contains them
 node scripts/category-graph-test.mjs # the overlap map: under the server list, bundled, reduced motion, keyboard, hidden on phones
 node scripts/blog-calendar-test.mjs  # posts publish through the GitHub path on a press, never by date; ideas take weeks; thin search data is refused
-node scripts/cached-pages-test.mjs   # a cached page never imports an uncached store read
+node scripts/cached-pages-test.mjs   # a cached page awaits approved, cached readers only
+node scripts/sitemap-check.mjs [baseUrl] # after a deploy: every sitemap URL and its .md answers 200
 node scripts/privacy-test.mjs        # /privacy names every browser key; one cookie; no IP stored; stat lists fixed
 node scripts/shipping-test.mjs       # recommender feedback, blog comments, the announcement queue
 node scripts/recommend-test.mjs      # the flow's questions, drafts, drivers, cost, nothing-fits, no address kept
