@@ -115,7 +115,7 @@ console.log("\non a listing:");
   ok(sasiCtx.siblings.map((s) => s.name).join() === "the Mantle listing", "the owner's own product is named as its listing, not repeated", sasiCtx.siblings.map((s) => s.name).join());
   ok(rb.line === "by Craftshift" && rb.href === "" && rb.siblings.length === 0, "a one-listing owner is plain text with no siblings");
   const ev = X.ownerContext(ALL_EVENTS.find((e) => e.id === "shoptalk-us"), "event");
-  ok(ev.line === "organized by Shoptalk (Hyve Group)" && ev.siblings.length === 2, "events say organized by and list the other editions");
+  ok(ev.line === "organized by Shoptalk (Hyve Group)" && ev.siblings.length === 3, "events say organized by and list the other editions");
   const sasi = TOOLS.find((t) => t.id === "sasi");
   ok(O.ownershipLine(sasi) === "acquired by Mantle" && seo.relationOf({ ...X.entriesOf("mantle").find((m) => m.id === "sasi") }, O.ownerById("mantle")) === "Acquired from Union Works.",
     "the relationship is stated plainly");

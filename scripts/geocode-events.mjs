@@ -53,9 +53,17 @@ function loadExisting() {
 const COUNTRY = { UK: "United Kingdom", USA: "United States", UAE: "United Arab Emirates" };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* A reset connection used to end the run with nothing written. */
+async function fetchRetry(url, opts) {
+  for (let i = 0; ; i++) {
+    try { return await fetch(url, { ...opts, signal: AbortSignal.timeout(10000) }); }
+    catch (e) { if (i >= 5) throw e; await sleep(1500); }
+  }
+}
+
 async function geocode(city, country) {
   const q = new URLSearchParams({ city, country: COUNTRY[country] || country, format: "json", limit: "1" });
-  const res = await fetch(`https://nominatim.openstreetmap.org/search?${q}`, {
+  const res = await fetchRetry(`https://nominatim.openstreetmap.org/search?${q}`, {
     headers: { "User-Agent": "watchfor.tools event geocoder (https://watchfor.tools/contact)" },
   });
   if (!res.ok) throw new Error(`nominatim ${res.status}`);
@@ -81,7 +89,7 @@ for (const e of events) {
   let hit = await geocode(bare, country);
   await sleep(1100);
   if (!hit) {
-    const res = await fetch(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: `${city}, ${COUNTRY[country] || country}`, format: "json", limit: "1" })}`,
+    const res = await fetchRetry(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q: `${city}, ${COUNTRY[country] || country}`, format: "json", limit: "1" })}`,
       { headers: { "User-Agent": "watchfor.tools event geocoder (https://watchfor.tools/contact)" } });
     const [h] = res.ok ? await res.json() : [];
     hit = h ? { lat: Math.round(Number(h.lat) * 1e4) / 1e4, lng: Math.round(Number(h.lon) * 1e4) / 1e4 } : null;
