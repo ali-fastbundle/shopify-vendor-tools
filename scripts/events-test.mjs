@@ -73,9 +73,10 @@ console.log("\nthe sheet's unscheduled four:");
 const plan = agenda(EVENTS, T);
 const un = plan.unscheduled.map((e) => e.id);
 ok(un.includes("ecom-collab-club"), "ecom-collab-club is under Dates not announced");
-const dtc = placeEvent(ALL_EVENTS.find((e) => e.id === "dtc-dines-vancouver"), T);
+/* A fixture: the entry is per series, so its date moved to the next edition. */
+const dtc = placeEvent({ id: "fixture", datePrecision: "exact", startDate: "2026-10-29", endDate: "2026-10-29" }, T);
 ok(dtc.mode === "exact" && dtc.date === "2026-10-29" && dtc.status === "imminent",
-  "DTC Dines Vancouver is dated 29 October and imminent", `${dtc.date} ${dtc.status}`);
+  "an exact date 22 days out is imminent", `${dtc.date} ${dtc.status}`);
 ok(countdown(dtc, T) === "In 22 days", "with a countdown", countdown(dtc, T));
 /* A rule rather than two named entries: these were pinned by id, and the ids
    changed state (published, then one discarded) without the rule changing.
@@ -100,7 +101,7 @@ console.log("\nthe strip:");
 ok(plan.strip.length === 12 && plan.strip[0].month === "2026-10", "twelve months from this one");
 ok(plan.strip.every((m) => typeof m.unconfirmed === "number"), "unconfirmed counted apart");
 const sep = plan.strip.find((m) => m.month === "2027-09");
-ok(plan.strip[0].count === 6, "Oct 2026 counts DTC Dines, the Nexfal meetup, Shopify Meetup Dublin, Flight Club, the Shopify Partner Meetup and E-commerce Warsaw Expo");
+ok(plan.strip[0].count === 5, "Oct 2026 counts the Nexfal meetup, Shopify Meetup Dublin, Flight Club, the Shopify Partner Meetup and E-commerce Warsaw Expo");
 ok(sep.count === 4 && sep.unconfirmed === 1, "Sep 2027: four dated, one not confirmed (Merchant Inspiration Talks confirmed 2026-11-06)", JSON.stringify(sep));
 
 console.log(bad ? `\n${bad} failed` : "\nall passed");

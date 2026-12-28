@@ -82,7 +82,7 @@ ok(group("mantle") === "mantle,sasi", "Mantle: Mantle, SASI (App Store Analytics
 ok(group("thesaashub") === "partnerdock,saasori,shopifyappfounders", "TheSaaSHub: PartnerDock, SaaSOri, Shopify App Founders Edition", group("thesaashub"));
 ok(group("shopexperts") === "appstoreresearch,shopexperts,shopops", "ShopExperts: App Store Research, ShopExperts, ShopOps Weekly");
 ok(X.entriesOf("idube").map((m) => m.id).join(",") === "ecomaudience" && !X.hasOwnerPage("idube"), "Idube: EcomAudience, published 2026-11-10, one listing, no page");
-ok(group("dtc-media") === "dtc,dtc-dines-vancouver,dtcpodcast", "DTC Media: a newsletter, an event and a podcast, across three kinds", group("dtc-media"));
+ok(group("dtc-media") === "dtc,dtc-dines-los-angeles,dtc-dines-miami,dtc-dines-nyc,dtc-dines-salt-lake-city,dtc-dines-san-francisco,dtc-dines-vancouver,dtcpodcast", "DTC Media: a newsletter, its dinners and a podcast, across three kinds", group("dtc-media"));
 ok(X.entriesOf("electric-eye").map((m) => m.id).join(",") === "honestecommerce" && !X.hasOwnerPage("electric-eye"), "Electric Eye: Honest Ecommerce, one listing, no page");
 
 console.log("\npages:");
